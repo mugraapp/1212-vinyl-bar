@@ -41,6 +41,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('payroll/charge-month', [Admin\PayrollController::class, 'chargeMonth'])->name('payroll.chargeMonth');
     Route::put('payroll/{payroll}', [Admin\PayrollController::class, 'update'])->name('payroll.update');
     Route::delete('payroll/{payroll}', [Admin\PayrollController::class, 'destroy'])->name('payroll.destroy');
+    Route::get('invoices/{invoice}/print', [Admin\InvoiceController::class, 'print'])->name('invoices.print');
+    Route::post('invoices/{invoice}/payments', [Admin\InvoiceController::class, 'storePayment'])->name('invoices.payments.store');
+    Route::delete('invoices/{invoice}/payments/{payment}', [Admin\InvoiceController::class, 'destroyPayment'])->name('invoices.payments.destroy');
+    Route::resource('invoices', Admin\InvoiceController::class);
+    Route::resource('clients', Admin\ClientController::class)->except('show');
     Route::resource('courses', Admin\CourseController::class)->except('show');
     Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::patch('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'update'])->name('enrollments.update');

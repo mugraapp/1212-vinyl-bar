@@ -16,4 +16,15 @@ return [
     'instagram' => env('BAR_INSTAGRAM'),
     'youtube' => env('BAR_YOUTUBE'),
     'tiktok' => env('BAR_TIKTOK'),
+
+    // Seller details printed on outgoing invoices.
+    'company' => [
+        'name' => env('BAR_COMPANY_NAME', '1212 Vinyl Bar'),
+        'address' => env('BAR_COMPANY_ADDRESS'),
+        'tax_number' => env('BAR_COMPANY_TAX_NUMBER'),
+        'registration_number' => env('BAR_COMPANY_REG_NUMBER'),
+        'bank' => env('BAR_COMPANY_BANK'),
+        'bank_account' => env('BAR_COMPANY_BANK_ACCOUNT'),
+        'vat_payer' => (bool) env('BAR_COMPANY_VAT_PAYER', true),
+    ],
 ];

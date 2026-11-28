@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -21,7 +22,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'bar' => config('bar'),
+            'bar' => Arr::except(config('bar'), ['company']),
             'auth' => [
                 'user' => $request->user()?->only('id', 'name', 'email'),
             ],
