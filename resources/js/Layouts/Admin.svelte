@@ -15,6 +15,7 @@
         { href: '/admin/fiscal', label: 'Каса' },
         { href: '/admin/schedule', label: 'Распоред' },
         { href: '/admin/employees', label: 'Вработени' },
+        { href: '/admin/payroll', label: 'Плата' },
         { href: '/admin/enrollments', label: 'Пријави' },
     ];
     const active = (item) => (item.exact ? page.url === item.href : page.url.startsWith(item.href));
