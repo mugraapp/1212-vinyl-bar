@@ -1,0 +1,45 @@
+<?php
+
+return [
+    'after' => 'Полето :attribute мора да биде после :date.',
+    'boolean' => 'Полето :attribute мора да биде да или не.',
+    'date' => 'Полето :attribute не е валиден датум.',
+    'email' => 'Внесете валидна е-пошта.',
+    'exists' => 'Избраното :attribute не е валидно.',
+    'image' => 'Полето :attribute мора да биде слика.',
+    'in' => 'Избраното :attribute не е валидно.',
+    'integer' => 'Полето :attribute мора да биде цел број.',
+    'max' => [
+        'file' => 'Полето :attribute може да има најмногу :max KB.',
+        'numeric' => 'Полето :attribute може да биде најмногу :max.',
+        'string' => 'Полето :attribute може да има најмногу :max знаци.',
+    ],
+    'min' => [
+        'numeric' => 'Полето :attribute мора да биде најмалку :min.',
+        'string' => 'Полето :attribute мора да има најмалку :min знаци.',
+    ],
+    'required' => 'Полето :attribute е задолжително.',
+    'string' => 'Полето :attribute мора да биде текст.',
+    'url' => 'Полето :attribute мора да биде валиден линк.',
+
+    'attributes' => [
+        'title' => 'наслов',
+        'type' => 'тип',
+        'artist' => 'изведувач',
+        'starts_at' => 'почеток',
+        'ends_at' => 'крај',
+        'description' => 'опис',
+        'video_url' => 'видео линк',
+        'image' => 'слика',
+        'name' => 'име',
+        'format' => 'формат',
+        'summary' => 'краток опис',
+        'duration' => 'траење',
+        'max_students' => 'макс. ученици',
+        'price_eur' => 'цена',
+        'price_unit' => 'единица',
+        'email' => 'е-пошта',
+        'password' => 'лозинка',
+        'status' => 'статус',
+    ],
+];

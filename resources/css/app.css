@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/manrope';
+
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.svelte';
+
+@theme {
+    --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Unbounded Variable', 'Manrope Variable', ui-sans-serif, sans-serif;
+
+    /* Palette taken from the v1 interior render: black ceiling, brick, amber light, leather */
+    --color-ink: #120d0a;
+    --color-coal: #1c1511;
+    --color-smoke: #2a201a;
+    --color-line: #3a2c23;
+    --color-brick: #b4532a;
+    --color-amber: #e8893a;
+    --color-glow: #f6b25c;
+    --color-cream: #f3e6d3;
+    --color-muted: #b9a693;
+}
+
+@layer base {
+    html {
+        background: var(--color-ink);
+        color: var(--color-cream);
+        color-scheme: dark;
+    }
+    body {
+        @apply font-sans;
+    }
+    h1, h2, h3 {
+        @apply font-display tracking-tight;
+    }
+    ::selection {
+        background: var(--color-amber);
+        color: var(--color-ink);
+    }
+}
+
+@utility container-site {
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    }
+
+@utility btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glow disabled:opacity-50;
+    }
+
+@utility btn-primary {
+        @apply btn bg-amber text-ink hover:bg-glow;
+    }
+
+@utility btn-ghost {
+        @apply btn border border-line text-cream hover:border-amber hover:text-glow;
+    }
+
+@utility eyebrow {
+        @apply text-xs font-semibold tracking-[0.2em] text-amber uppercase;
+    }
+
+@utility card {
+        @apply rounded-2xl border border-line bg-coal;
+    }
+
+@utility field {
+        @apply block w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-cream placeholder:text-muted/60 focus:border-amber focus:outline-none;
+    }
+
+@utility label {
+        @apply mb-1.5 block text-sm font-medium text-muted;
+    }
+
+@utility error {
+        @apply mt-1 text-sm text-red-400;
+    }

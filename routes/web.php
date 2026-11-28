@@ -1,0 +1,28 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SchoolController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', HomeController::class)->name('home');
+Route::get('/nastani', [EventController::class, 'index'])->name('events.index');
+Route::get('/nastani/{event}', [EventController::class, 'show'])->name('events.show');
+Route::get('/dj-skola', [SchoolController::class, 'index'])->name('school');
+Route::post('/dj-skola/prijava', [SchoolController::class, 'enroll'])->middleware('throttle:5,1')->name('school.enroll');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:10,1');
+});
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', Admin\DashboardController::class)->name('dashboard');
+    Route::resource('events', Admin\EventController::class)->except('show');
+    Route::resource('courses', Admin\CourseController::class)->except('show');
+    Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::patch('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'update'])->name('enrollments.update');
+});
