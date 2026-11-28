@@ -1,19 +1,23 @@
 <script>
-    import { useForm, Link } from '@inertiajs/svelte';
+    import { useForm, Link, router, page } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
     import { toLocalInput } from '../../../lib/format.js';
 
-    let { event, types } = $props();
+    let { event, types, djs, date } = $props();
 
     const isEdit = !!event;
+    const fromCalendar = new URLSearchParams(page.url.split('?')[1] ?? '').get('from') === 'calendar';
     const form = useForm({
         title: event?.title ?? '',
         type: event?.type ?? 'dj_set',
         artist: event?.artist ?? '',
-        starts_at: toLocalInput(event?.starts_at) || '',
-        ends_at: toLocalInput(event?.ends_at) || '',
+        starts_at: toLocalInput(event?.starts_at) || (date ? `${date}T17:00` : ''),
+        ends_at: toLocalInput(event?.ends_at) || (date ? `${date}T20:00` : ''),
         description: event?.description ?? '',
         video_url: event?.video_url ?? '',
+        stream_url: event?.stream_url ?? '',
+        lineup: (event?.djs ?? []).map((d) => ({ dj_id: d.id, set_start: d.pivot.set_start ?? '', set_end: d.pivot.set_end ?? '' })),
+        return_to: fromCalendar ? 'calendar' : 'list',
         is_published: event?.is_published ?? false,
         image: null,
         remove_image: false,
@@ -35,6 +39,44 @@
             form.post('/admin/events', { forceFormData: true });
         }
     }
+
+    // Line-up: several DJs per event, each with an optional set time.
+    let pick = $state('');
+    const djName = (id) => djs.find((d) => d.id === +id)?.name ?? '?';
+    const available = $derived(djs.filter((d) => !form.lineup.some((r) => +r.dj_id === d.id)));
+
+    function addDj(id) {
+        if (!id) return;
+        const last = form.lineup.at(-1);
+        form.lineup = [...form.lineup, { dj_id: +id, set_start: last ? last.set_end : (form.starts_at || '').slice(11, 16), set_end: '' }];
+        pick = '';
+    }
+    function removeDj(i) {
+        form.lineup = form.lineup.filter((_, j) => j !== i);
+    }
+    function move(i, dir) {
+        const rows = [...form.lineup];
+        const j = i + dir;
+        if (j < 0 || j >= rows.length) return;
+        [rows[i], rows[j]] = [rows[j], rows[i]];
+        form.lineup = rows;
+    }
+
+    let newDj = $state('');
+    function quickAdd() {
+        const name = newDj.trim();
+        if (!name) return;
+        router.post('/admin/djs', { name, quick: true }, {
+            preserveState: true,
+            preserveScroll: true,
+            only: ['djs', 'flash', 'errors'],
+            onSuccess: () => {
+                const created = djs.find((d) => d.name === name);
+                if (created) addDj(created.id);
+                newDj = '';
+            },
+        });
+    }
 </script>
 
 <Admin title={isEdit ? 'Уреди настан' : 'Нов настан'}>
@@ -53,10 +95,36 @@
                     </select>
                 </div>
                 <div>
-                    <label class="label" for="artist">DJ / изведувач</label>
+                    <label class="label" for="artist">Име на сајтот <span class="text-muted/60">(празно = имиња на DJ-ите)</span></label>
                     <input id="artist" class="field" bind:value={form.artist} />
                     {#if form.errors.artist}<p class="error">{form.errors.artist}</p>{/if}
                 </div>
+            </div>
+            <div class="space-y-3 rounded-xl border border-line p-4">
+                <p class="label">DJ line-up</p>
+                {#each form.lineup as row, i (row.dj_id)}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="min-w-32 flex-1 font-medium">{djName(row.dj_id)}</span>
+                        <input type="time" class="field w-28! py-1.5!" aria-label="Почеток на сет" bind:value={row.set_start} />
+                        <span class="text-muted">–</span>
+                        <input type="time" class="field w-28! py-1.5!" aria-label="Крај на сет" bind:value={row.set_end} />
+                        <button type="button" class="px-1 text-muted hover:text-cream" title="Нагоре" onclick={() => move(i, -1)}>↑</button>
+                        <button type="button" class="px-1 text-muted hover:text-cream" title="Надолу" onclick={() => move(i, 1)}>↓</button>
+                        <button type="button" class="px-1 text-muted hover:text-red-400" title="Отстрани" onclick={() => removeDj(i)}>✕</button>
+                    </div>
+                    {#if form.errors[`lineup.${i}.set_start`] || form.errors[`lineup.${i}.set_end`]}<p class="error">Внеси време како 17:00</p>{/if}
+                {:else}
+                    <p class="text-sm text-muted">Нема додадено DJ.</p>
+                {/each}
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <select class="field flex-1" bind:value={pick} onchange={() => addDj(pick)} aria-label="Додај DJ">
+                        <option value="">+ Додај DJ од листата…</option>
+                        {#each available as d (d.id)}<option value={d.id}>{d.name}{d.is_resident ? ' (резидент)' : ''}</option>{/each}
+                    </select>
+                    <input class="field w-44! flex-none" placeholder="или нов DJ" bind:value={newDj} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); quickAdd(); } }} />
+                    <button type="button" class="btn-ghost" onclick={quickAdd} disabled={!newDj.trim()}>Додај</button>
+                </div>
+                {#if form.errors.lineup}<p class="error">{form.errors.lineup}</p>{/if}
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
@@ -82,7 +150,12 @@
                 {#if form.errors.description}<p class="error">{form.errors.description}</p>{/if}
             </div>
             <div>
-                <label class="label" for="video_url">YouTube линк од сетот <span class="text-muted/60">(по избор)</span></label>
+                <label class="label" for="stream_url">Линк за видео стрим во живо <span class="text-muted/60">(YouTube Live, Instagram, TikTok…)</span></label>
+                <input id="stream_url" type="url" class="field" placeholder="https://youtube.com/live/..." bind:value={form.stream_url} />
+                {#if form.errors.stream_url}<p class="error">{form.errors.stream_url}</p>{/if}
+            </div>
+            <div>
+                <label class="label" for="video_url">Снимка од сетот (YouTube) <span class="text-muted/60">(по избор, после настанот)</span></label>
                 <input id="video_url" type="url" class="field" placeholder="https://youtube.com/watch?v=..." bind:value={form.video_url} />
                 {#if form.errors.video_url}<p class="error">{form.errors.video_url}</p>{/if}
             </div>
@@ -95,7 +168,7 @@
                     <span>Објавен на сајтот</span>
                 </label>
                 <button type="submit" class="btn-primary w-full" disabled={form.processing}>{form.processing ? 'Се зачувува…' : 'Зачувај'}</button>
-                <Link href="/admin/events" class="btn-ghost w-full">Откажи</Link>
+                <Link href={fromCalendar ? `/admin/calendar?month=${(form.starts_at || '').slice(0, 7)}` : '/admin/events'} class="btn-ghost w-full">Откажи</Link>
             </div>
             <div class="card space-y-3 p-6">
                 <p class="label">Слика / постер</p>

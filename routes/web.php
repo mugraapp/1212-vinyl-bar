@@ -21,6 +21,8 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
+    Route::get('calendar', Admin\CalendarController::class)->name('calendar');
+    Route::resource('djs', Admin\DjController::class)->except('show');
     Route::resource('events', Admin\EventController::class)->except('show');
     Route::resource('courses', Admin\CourseController::class)->except('show');
     Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');

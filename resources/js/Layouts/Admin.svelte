@@ -7,7 +7,9 @@
 
     const nav = [
         { href: '/admin', label: 'Преглед', exact: true },
+        { href: '/admin/calendar', label: 'Календар' },
         { href: '/admin/events', label: 'Настани' },
+        { href: '/admin/djs', label: 'DJ-и' },
         { href: '/admin/courses', label: 'DJ школа' },
         { href: '/admin/enrollments', label: 'Пријави' },
     ];

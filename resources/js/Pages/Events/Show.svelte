@@ -5,7 +5,8 @@
     import VideoEmbed from '../../Components/VideoEmbed.svelte';
     import { fullDate, timeRange } from '../../lib/format.js';
 
-    let { event, more } = $props();
+    let { event, more, isOver } = $props();
+    const ig = (h) => (h?.startsWith('http') ? h : `https://instagram.com/${h?.replace(/^@/, '')}`);
 </script>
 
 <svelte:head>
@@ -31,7 +32,32 @@
                     <div class="mt-8 max-w-prose text-lg whitespace-pre-line text-cream/90">{event.description}</div>
                 {/if}
 
-                {#if event.youtube_id}
+                {#if event.djs?.length}
+                    <div class="mt-10">
+                        <p class="eyebrow">Line-up</p>
+                        <ul class="mt-3 divide-y divide-line rounded-2xl border border-line">
+                            {#each event.djs as dj (dj.id)}
+                                <li class="flex items-center justify-between gap-4 px-5 py-3">
+                                    <span class="font-display text-lg">
+                                        {#if dj.instagram}<a href={ig(dj.instagram)} target="_blank" rel="noopener" class="hover:text-glow">{dj.name}</a>{:else}{dj.name}{/if}
+                                    </span>
+                                    {#if dj.pivot.set_start}<span class="text-glow">{dj.pivot.set_start}{dj.pivot.set_end ? ` – ${dj.pivot.set_end}` : ''}</span>{/if}
+                                </li>
+                            {/each}
+                        </ul>
+                    </div>
+                {/if}
+
+                {#if event.stream_url && !isOver}
+                    <div class="mt-10">
+                        <p class="eyebrow"><span class="text-red-400">●</span> Во живо</p>
+                        {#if event.stream_youtube_id}
+                            <div class="mt-3"><VideoEmbed id={event.stream_youtube_id} title={`${event.title} — во живо`} /></div>
+                        {:else}
+                            <a href={event.stream_url} target="_blank" rel="noopener" class="btn-primary mt-3">Гледај во живо</a>
+                        {/if}
+                    </div>
+                {:else if event.youtube_id}
                     <div class="mt-10"><VideoEmbed id={event.youtube_id} title={event.title} /></div>
                 {:else if event.video_url}
                     <a href={event.video_url} target="_blank" rel="noopener" class="btn-ghost mt-8">Погледни го сетот</a>
