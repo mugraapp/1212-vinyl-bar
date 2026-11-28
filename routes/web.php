@@ -28,6 +28,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('purchases/{purchase}/attachment', [Admin\PurchaseController::class, 'attachment'])->name('purchases.attachment');
     Route::resource('purchases', Admin\PurchaseController::class)->except('show');
     Route::resource('suppliers', Admin\SupplierController::class)->except('show');
+    Route::post('fiscal/deposit', [Admin\FiscalReportController::class, 'deposit'])->name('fiscal.deposit');
+    Route::resource('fiscal', Admin\FiscalReportController::class)->except('show')->parameters(['fiscal' => 'fiscal']);
     Route::resource('courses', Admin\CourseController::class)->except('show');
     Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::patch('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'update'])->name('enrollments.update');
