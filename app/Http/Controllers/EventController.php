@@ -21,7 +21,8 @@ class EventController extends Controller
         abort_unless($event->is_published, 404);
 
         return Inertia::render('Events/Show', [
-            'event' => $event,
+            'event' => $event->load('djs:id,name,instagram'),
+            'isOver' => ($event->ends_at ?? $event->starts_at->copy()->addHours(3))->isPast(),
             'more' => Event::published()->upcoming()->whereKeyNot($event->id)->limit(3)->get(),
         ]);
     }

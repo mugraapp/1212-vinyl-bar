@@ -46,3 +46,14 @@ export function price(course) {
     if (course.price_eur == null || course.price_eur === '') return 'Цена наскоро';
     return `€${course.price_eur}${course.price_unit ? ' / ' + course.price_unit : ''}`;
 }
+
+/** Amount in Macedonian denars, e.g. "12 345 ден." (decimals only when present). */
+export function mkd(value) {
+    const n = Number(value ?? 0);
+    const [int, dec] = Math.abs(n).toFixed(2).split('.');
+    const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${n < 0 ? '−' : ''}${grouped}${dec !== '00' ? ',' + dec : ''} ден.`;
+}
+
+/** YYYY-MM-DD → "15.02.2027" */
+export const dmy = (ymd) => (ymd ? ymd.slice(0, 10).split('-').reverse().join('.') : '');

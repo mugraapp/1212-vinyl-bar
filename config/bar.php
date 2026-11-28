@@ -8,6 +8,7 @@ return [
     'name' => '1212 Vinyl Bar',
     'tagline' => 'Coffee. Vinyl. Clothes. Culture.',
     'hours' => 'Секој ден · 12:00 – 20:00',
+    'opening_date' => env('BAR_OPENING_DATE', '2027-02-15'),
     'address' => env('BAR_ADDRESS', 'Скопје'),
     'map_url' => env('BAR_MAP_URL'),
     'phone' => env('BAR_PHONE'),
@@ -15,4 +16,15 @@ return [
     'instagram' => env('BAR_INSTAGRAM'),
     'youtube' => env('BAR_YOUTUBE'),
     'tiktok' => env('BAR_TIKTOK'),
+
+    // Seller details printed on outgoing invoices.
+    'company' => [
+        'name' => env('BAR_COMPANY_NAME', '1212 Vinyl Bar'),
+        'address' => env('BAR_COMPANY_ADDRESS'),
+        'tax_number' => env('BAR_COMPANY_TAX_NUMBER'),
+        'registration_number' => env('BAR_COMPANY_REG_NUMBER'),
+        'bank' => env('BAR_COMPANY_BANK'),
+        'bank_account' => env('BAR_COMPANY_BANK_ACCOUNT'),
+        'vat_payer' => (bool) env('BAR_COMPANY_VAT_PAYER', true),
+    ],
 ];

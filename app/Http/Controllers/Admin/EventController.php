@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dj;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,28 +22,44 @@ class EventController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Admin/Events/Form', ['event' => null, 'types' => Event::TYPES]);
+        $date = $request->date('date');
+
+        return Inertia::render('Admin/Events/Form', [
+            'event' => null,
+            'date' => $date?->format('Y-m-d'),
+            ...$this->formOptions(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $event = Event::create($this->validated($request));
+        $data = $this->validated($request);
+        $event = Event::create($data['event']);
+        $this->syncLineup($event, $data['lineup']);
 
-        return redirect()->route('admin.events.index')->with('success', "Настанот „{$event->title}“ е зачуван.");
+        return $this->back($request)->with('success', "Настанот „{$event->title}“ е зачуван.");
     }
 
     public function edit(Event $event): Response
     {
-        return Inertia::render('Admin/Events/Form', ['event' => $event, 'types' => Event::TYPES]);
+        $event->load('djs');
+
+        return Inertia::render('Admin/Events/Form', [
+            'event' => $event,
+            'date' => null,
+            ...$this->formOptions(),
+        ]);
     }
 
     public function update(Request $request, Event $event): RedirectResponse
     {
-        $event->update($this->validated($request, $event));
+        $data = $this->validated($request, $event);
+        $event->update($data['event']);
+        $this->syncLineup($event, $data['lineup']);
 
-        return redirect()->route('admin.events.index')->with('success', "Настанот „{$event->title}“ е ажуриран.");
+        return $this->back($request)->with('success', "Настанот „{$event->title}“ е ажуриран.");
     }
 
     public function destroy(Event $event): RedirectResponse
@@ -68,13 +85,20 @@ class EventController extends Controller
             'ends_at' => ['nullable', 'date', 'after:starts_at'],
             'description' => ['nullable', 'string', 'max:5000'],
             'video_url' => ['nullable', 'url', 'max:255'],
+            'stream_url' => ['nullable', 'url', 'max:255'],
+            'lineup' => ['array', 'max:12'],
+            'lineup.*.dj_id' => ['required', 'distinct', 'exists:djs,id'],
+            'lineup.*.set_start' => ['nullable', 'date_format:H:i'],
+            'lineup.*.set_end' => ['nullable', 'date_format:H:i'],
+            'return_to' => ['nullable', 'in:calendar,list'],
             'is_published' => ['boolean'],
             'image' => ['nullable', 'image', 'max:5120'],
             'remove_image' => ['boolean'],
         ]);
 
         $remove = $data['remove_image'] ?? false;
-        unset($data['image'], $data['remove_image']);
+        $lineup = $data['lineup'] ?? [];
+        unset($data['image'], $data['remove_image'], $data['lineup'], $data['return_to']);
 
         if (($remove || $request->hasFile('image')) && $event?->image_path) {
             Storage::disk('public')->delete($event->image_path);
@@ -84,6 +108,46 @@ class EventController extends Controller
             $data['image_path'] = $request->file('image')->store('events', 'public');
         }
 
-        return $data;
+        // The public site shows `artist`; fill it from the line-up when left empty.
+        if (blank($data['artist'] ?? null) && $lineup) {
+            $names = Dj::whereIn('id', array_column($lineup, 'dj_id'))->pluck('name', 'id');
+            $data['artist'] = collect($lineup)->map(fn ($row) => $names[$row['dj_id']] ?? null)->filter()->join(' · ');
+        }
+
+        return ['event' => $data, 'lineup' => $lineup];
+    }
+
+    /**
+     * @param  array<int, array{dj_id: int|string, set_start?: ?string, set_end?: ?string}>  $lineup
+     */
+    private function syncLineup(Event $event, array $lineup): void
+    {
+        $event->djs()->sync(collect($lineup)->values()->mapWithKeys(fn ($row, $i) => [
+            $row['dj_id'] => [
+                'set_start' => $row['set_start'] ?? null,
+                'set_end' => $row['set_end'] ?? null,
+                'position' => $i,
+            ],
+        ])->all());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formOptions(): array
+    {
+        return [
+            'types' => Event::TYPES,
+            'djs' => Dj::orderByDesc('is_resident')->orderBy('name')->get(['id', 'name', 'is_resident']),
+        ];
+    }
+
+    private function back(Request $request): RedirectResponse
+    {
+        if ($request->input('return_to') === 'calendar') {
+            return redirect()->route('admin.calendar', ['month' => $request->date('starts_at')?->format('Y-m')]);
+        }
+
+        return redirect()->route('admin.events.index');
     }
 }

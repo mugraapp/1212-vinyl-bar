@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-#[Fillable(['title', 'slug', 'type', 'artist', 'starts_at', 'ends_at', 'description', 'image_path', 'video_url', 'is_published'])]
-#[Appends(['image_url', 'youtube_id', 'type_label'])]
+#[Fillable(['title', 'slug', 'type', 'artist', 'starts_at', 'ends_at', 'description', 'image_path', 'video_url', 'stream_url', 'is_published'])]
+#[Appends(['image_url', 'youtube_id', 'stream_youtube_id', 'type_label'])]
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
@@ -88,20 +89,32 @@ class Event extends Model
         return Attribute::get(fn () => self::TYPES[$this->type] ?? self::TYPES['other']);
     }
 
+    public function djs(): BelongsToMany
+    {
+        return $this->belongsToMany(Dj::class)
+            ->withPivot('set_start', 'set_end', 'position')
+            ->orderByPivot('position');
+    }
+
     /**
      * Extract a YouTube video id from the common URL shapes.
      */
+    public static function youtubeIdFrom(?string $url): ?string
+    {
+        if ($url && preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})~', $url, $m)) {
+            return $m[1];
+        }
+
+        return null;
+    }
+
     protected function youtubeId(): Attribute
     {
-        return Attribute::get(function () {
-            if (! $this->video_url) {
-                return null;
-            }
-            if (preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})~', $this->video_url, $m)) {
-                return $m[1];
-            }
+        return Attribute::get(fn () => self::youtubeIdFrom($this->video_url));
+    }
 
-            return null;
-        });
+    protected function streamYoutubeId(): Attribute
+    {
+        return Attribute::get(fn () => self::youtubeIdFrom($this->stream_url));
     }
 }
