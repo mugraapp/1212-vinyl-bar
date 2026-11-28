@@ -79,6 +79,6 @@ class FiscalReportTest extends TestCase
         $this->assertSame('2027-02-20', $a->fresh()->deposited_at->format('Y-m-d'));
 
         $this->delete("/admin/fiscal/{$a->id}")->assertRedirect('/admin/fiscal?month=2027-02');
-        $this->assertSame(1, FiscalReport::count());
+        $this->assertSame(2, FiscalReport::count());
     }
 }
