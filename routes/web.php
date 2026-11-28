@@ -24,6 +24,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('calendar', Admin\CalendarController::class)->name('calendar');
     Route::resource('djs', Admin\DjController::class)->except('show');
     Route::resource('events', Admin\EventController::class)->except('show');
+    Route::post('purchases/mark-paid', [Admin\PurchaseController::class, 'markPaid'])->name('purchases.markPaid');
+    Route::get('purchases/{purchase}/attachment', [Admin\PurchaseController::class, 'attachment'])->name('purchases.attachment');
+    Route::resource('purchases', Admin\PurchaseController::class)->except('show');
+    Route::resource('suppliers', Admin\SupplierController::class)->except('show');
     Route::resource('courses', Admin\CourseController::class)->except('show');
     Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::patch('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'update'])->name('enrollments.update');

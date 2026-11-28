@@ -5,7 +5,7 @@
     let message = $state('');
 
     $effect(() => {
-        const msg = page.props.flash?.success;
+        const msg = page.props.flash?.success || page.props.flash?.error;
         if (msg) {
             message = msg;
             visible = true;

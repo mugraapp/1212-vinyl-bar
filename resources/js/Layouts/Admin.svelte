@@ -11,6 +11,7 @@
         { href: '/admin/events', label: 'Настани' },
         { href: '/admin/djs', label: 'DJ-и' },
         { href: '/admin/courses', label: 'DJ школа' },
+        { href: '/admin/purchases', label: 'Набавки' },
         { href: '/admin/enrollments', label: 'Пријави' },
     ];
     const active = (item) => (item.exact ? page.url === item.href : page.url.startsWith(item.href));
