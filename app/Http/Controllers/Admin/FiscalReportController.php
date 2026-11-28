@@ -23,7 +23,7 @@ class FiscalReportController extends Controller
         $from = $month->startOfMonth();
         $to = $month->endOfMonth();
 
-        $reports = FiscalReport::whereBetween('date', [$from, $to])->orderBy('date')->get()->keyBy(fn ($r) => $r->date->format('Y-m-d'));
+        $reports = FiscalReport::whereBetween('date', [$from->toDateString(), $to->toDateString()])->orderBy('date')->get()->keyBy(fn ($r) => $r->date->format('Y-m-d'));
 
         $days = [];
         for ($d = $from; $d <= $to; $d = $d->addDay()) {
@@ -52,7 +52,7 @@ class FiscalReportController extends Controller
                 'average' => $reports->count() ? round($reports->avg('total'), 2) : 0,
                 'best' => ($best = $reports->sortByDesc('total')->first()) ? ['date' => $best->date->format('Y-m-d'), 'total' => (float) $best->total] : null,
                 'notDeposited' => round((float) FiscalReport::whereNull('deposited_at')->sum('cash'), 2),
-                'purchases' => round((float) Purchase::whereBetween('date', [$from, $to])->sum('amount'), 2),
+                'purchases' => round((float) Purchase::whereBetween('date', [$from->toDateString(), $to->toDateString()])->sum('amount'), 2),
                 'missing' => $missing,
             ],
             'openingDate' => $openingDay->format('Y-m-d'),

@@ -70,7 +70,7 @@ class PurchaseTest extends TestCase
     public function test_index_filters_month_and_totals(): void
     {
         $a = Supplier::factory()->create();
-        Purchase::factory()->for($a)->create(['date' => '2027-02-03', 'amount' => 1000, 'tax' => 100, 'payment_type' => 'cash']);
+        Purchase::factory()->for($a)->create(['date' => '2027-02-01', 'amount' => 1000, 'tax' => 100, 'payment_type' => 'cash']);
         Purchase::factory()->for($a)->invoice()->create(['date' => '2027-02-04', 'amount' => 2000, 'tax' => 300, 'category' => 'drinks']);
         Purchase::factory()->for($a)->invoice()->create(['date' => '2027-01-20', 'amount' => 500]);
 

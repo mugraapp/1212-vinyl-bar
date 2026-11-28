@@ -30,6 +30,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('suppliers', Admin\SupplierController::class)->except('show');
     Route::post('fiscal/deposit', [Admin\FiscalReportController::class, 'deposit'])->name('fiscal.deposit');
     Route::resource('fiscal', Admin\FiscalReportController::class)->except('show')->parameters(['fiscal' => 'fiscal']);
+    Route::resource('employees', Admin\EmployeeController::class)->except('show');
+    Route::get('schedule', [Admin\ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('schedule/copy-week', [Admin\ScheduleController::class, 'copyWeek'])->name('schedule.copyWeek');
+    Route::post('shifts', [Admin\ScheduleController::class, 'store'])->name('shifts.store');
+    Route::put('shifts/{shift}', [Admin\ScheduleController::class, 'update'])->name('shifts.update');
+    Route::delete('shifts/{shift}', [Admin\ScheduleController::class, 'destroy'])->name('shifts.destroy');
     Route::resource('courses', Admin\CourseController::class)->except('show');
     Route::get('enrollments', [Admin\EnrollmentController::class, 'index'])->name('enrollments.index');
     Route::patch('enrollments/{enrollment}', [Admin\EnrollmentController::class, 'update'])->name('enrollments.update');

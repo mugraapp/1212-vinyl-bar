@@ -26,7 +26,7 @@ class PurchaseController extends Controller
         $filters['month'] = $month?->format('Y-m') ?? 'all';
 
         $query = fn (): Builder => Purchase::query()
-            ->when($month, fn ($q) => $q->whereBetween('date', [$month->startOfMonth(), $month->endOfMonth()]))
+            ->when($month, fn ($q) => $q->whereBetween('date', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()]))
             ->when(isset(Purchase::PAYMENT_TYPES[$filters['payment_type'] ?? '']), fn ($q) => $q->where('payment_type', $filters['payment_type']))
             ->when(isset(Purchase::CATEGORIES[$filters['category'] ?? '']), fn ($q) => $q->where('category', $filters['category']))
             ->when($filters['supplier'] ?? null, fn ($q, $id) => $q->where('supplier_id', $id))

@@ -61,7 +61,8 @@ class FiscalReportTest extends TestCase
         Carbon::setTestNow('2027-02-20 15:00');
         $a = FiscalReport::factory()->create(['date' => '2027-02-15', 'cash' => 5000]);
         $b = FiscalReport::factory()->create(['date' => '2027-02-16', 'turnover_18' => 23600, 'vat_18' => 3600, 'cash' => 7000]);
-        Purchase::factory()->create(['date' => '2027-02-10', 'amount' => 4000]);
+        Purchase::factory()->create(['date' => '2027-02-01', 'amount' => 4000]);
+        FiscalReport::factory()->create(['date' => '2027-01-31']);
 
         $this->get('/admin/fiscal?month=2027-02')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/FiscalReports/Index')
@@ -70,7 +71,7 @@ class FiscalReportTest extends TestCase
             ->where('totals.average', 17700)
             ->where('totals.best.date', '2027-02-16')
             ->where('totals.purchases', 4000)
-            ->where('totals.notDeposited', 12000)
+            ->where('totals.notDeposited', 20000) // all months, incl. 31 Jan
             ->where('totals.missing', 4) // 17, 18, 19, 20 Feb; days before opening don't count
         );
 
