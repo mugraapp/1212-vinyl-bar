@@ -35,6 +35,11 @@ class PublicSiteTest extends TestCase
         );
     }
 
+    public function test_klub_tribute_page_renders(): void
+    {
+        $this->get('/klub-1212')->assertOk()->assertInertia(fn (Assert $page) => $page->component('Klub'));
+    }
+
     public function test_events_page_splits_upcoming_and_past(): void
     {
         Event::factory()->count(2)->create();

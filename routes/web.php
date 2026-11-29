@@ -11,6 +11,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/nastani', [EventController::class, 'index'])->name('events.index');
 Route::get('/nastani/{event}', [EventController::class, 'show'])->name('events.show');
 Route::get('/dj-skola', [SchoolController::class, 'index'])->name('school');
+Route::inertia('/klub-1212', 'Klub')->name('klub');
 Route::post('/dj-skola/prijava', [SchoolController::class, 'enroll'])->middleware('throttle:5,1')->name('school.enroll');
 
 Route::middleware('guest')->group(function () {
