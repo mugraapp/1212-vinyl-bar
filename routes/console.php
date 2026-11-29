@@ -11,11 +11,30 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Minishlink\WebPush\VAPID;
 
-Artisan::command('push:keys', function () {
+Artisan::command('push:keys {--write : Append the keys to .env instead of printing them}', function () {
     $keys = VAPID::createVapidKeys();
-    $this->line('Add these to .env (once, and keep them):');
-    $this->line("VAPID_PUBLIC_KEY={$keys['publicKey']}");
-    $this->line("VAPID_PRIVATE_KEY={$keys['privateKey']}");
+    $lines = "VAPID_PUBLIC_KEY={$keys['publicKey']}\nVAPID_PRIVATE_KEY={$keys['privateKey']}\n";
+
+    if (! $this->option('write')) {
+        $this->line('Add these to .env (once, and keep them):');
+        $this->line(trim($lines));
+
+        return 0;
+    }
+
+    // Written on the server so the private key never leaves it.
+    $path = base_path('.env');
+    $env = is_file($path) ? (string) file_get_contents($path) : '';
+    if (preg_match('/^VAPID_PRIVATE_KEY=\S+/m', $env)) {
+        $this->error('.env already has VAPID keys. New keys would make every phone subscribe again.');
+
+        return 1;
+    }
+    $env = preg_replace('/^VAPID_(PUBLIC|PRIVATE)_KEY=\s*$\n?/m', '', $env);
+    file_put_contents($path, rtrim($env, "\n")."\n\n".$lines);
+    $this->info('VAPID keys written to .env. Run php artisan config:cache if the config is cached.');
+
+    return 0;
 })->purpose('Generate the VAPID keys for phone notifications');
 
 // Supplier invoices that are due today or tomorrow and not paid yet.

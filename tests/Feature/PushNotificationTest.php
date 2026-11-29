@@ -238,4 +238,20 @@ class PushNotificationTest extends TestCase
 
         $this->assertModelExists($user->pushSubscriptions()->first());
     }
+
+    public function test_keys_can_be_written_to_env_only_once(): void
+    {
+        $this->app->setBasePath($dir = sys_get_temp_dir().'/push-keys-'.uniqid());
+        mkdir($dir);
+        file_put_contents("{$dir}/.env", "APP_NAME=1212\nVAPID_PUBLIC_KEY=\n");
+
+        $this->artisan('push:keys --write')->assertExitCode(0);
+        $env = file_get_contents("{$dir}/.env");
+        $this->assertMatchesRegularExpression('/^VAPID_PUBLIC_KEY=B\S{60,}$/m', $env);
+        $this->assertMatchesRegularExpression('/^VAPID_PRIVATE_KEY=\S{40,}$/m', $env);
+        $this->assertSame(1, substr_count($env, 'VAPID_PUBLIC_KEY='));
+
+        $this->artisan('push:keys --write')->assertExitCode(1);
+        $this->assertSame($env, file_get_contents("{$dir}/.env"));
+    }
 }
