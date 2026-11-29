@@ -3,20 +3,30 @@
     import Site from '../Layouts/Site.svelte';
     import EventCard from '../Components/EventCard.svelte';
     import VideoEmbed from '../Components/VideoEmbed.svelte';
+    import Icon from '../Components/Icon.svelte';
 
     let { events, latestSet, courses, bar } = $props();
 
+    // Vinyl first: the record shop leads the grid and takes a double tile.
     const offer = [
-        { title: 'Lavazza кафе', text: 'Професионална линија и еспресо со постојан квалитет, од пладне.' },
-        { title: 'Коктели', text: 'Кратка, добро осмислена листа за попладне и рана вечер.' },
-        { title: 'DJ школа', text: 'Часови за миксање на винил, за почетници и напредни.' },
-        { title: 'Видео DJ сетови', text: 'Снимени сесии од нашиот пулт за YouTube и Instagram.' },
-        { title: 'Плочарница', text: 'Мала селекција плочи за купување, со станица за слушање.' },
-        { title: 'Македонски брендови', text: 'Kismet мерч и избор од брендовите на URMA и TRZ Collective.' },
+        { icon: 'vinyl', title: 'Плочарница', text: 'Селекција плочи за купување, со станица за слушање пред да одлучиш.', wide: true },
+        { icon: 'headphones', title: 'DJ школа', text: 'Часови за миксање на винил, за почетници и напредни.' },
+        { icon: 'camera', title: 'Видео DJ сетови', text: 'Снимени сесии од нашиот пулт за YouTube и Instagram.' },
+        { icon: 'coffee', title: 'Lavazza кафе', text: 'Професионална линија и еспресо со постојан квалитет, од пладне.' },
+        { icon: 'cocktail', title: 'Коктели', text: 'Кратка, добро осмислена листа за попладне и рана вечер.' },
+        { icon: 'food', title: 'Деликатеси', text: 'Сувомеснато, сирења и кашкавали, сечени на лице место и сервирани на даска.' },
+        { icon: 'clothes', title: 'Македонски брендови', text: 'Kismet мерч и избор од брендовите на URMA и TRZ Collective.' },
+    ];
+
+    // The four words of the tagline, vinyl first and biggest.
+    const pillars = [
+        { icon: 'coffee', word: 'Coffee', text: 'Lavazza еспресо од пладне, со плоча во позадина.' },
+        { icon: 'clothes', word: 'Clothes', text: 'Kismet, URMA и TRZ Collective. Мерч со 12 на градите.' },
+        { icon: 'culture', word: 'Culture', text: 'Наследството на клубот 1212: DJ школа, сетови и луѓе.' },
     ];
 
     const rhythm = [
-        { time: '12 – 15', title: 'Ручек и кафе', text: 'Lavazza, лесна храна, плочи на тивко. Лаптоп, состаноци.' },
+        { time: '12 – 15', title: 'Плочи и кафе', text: 'Плочи на тивко, Lavazza, даска со сувомеснато. Лаптоп, состаноци.' },
         { time: '15 – 17', title: 'Школа и плочарница', text: 'Часови на пултот, digging низ сандаците, кафе за студенти.' },
         { time: '17 – 20', title: 'Сет и коктели', text: 'Вечерен DJ сет на винил, коктели и снимање за серијата.' },
     ];
@@ -25,7 +35,7 @@
 </script>
 
 <svelte:head>
-    <title>1212 Vinyl Bar · Coffee. Vinyl. Clothes. Culture.</title>
+    <title>1212 Vinyl Bar · {bar.tagline}</title>
 </svelte:head>
 
 <Site>
@@ -39,10 +49,11 @@
                 </h1>
                 <p class="mt-3 font-display text-lg text-cream/90 sm:text-2xl">{bar.tagline}</p>
                 <p class="mt-6 max-w-md text-base text-muted sm:text-lg">
-                    Винилот е темата. Кафето е причината да дојдеш секој ден. Добро кафе преку ден, коктели во рана вечер, а плочите се вртат цело време.
+                    Прво плочите. Сандаци за digging, станица за слушање и DJ пулт што свири цело попладне. Покрај нив добро кафе, коктели и даска со деликатеси.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <Link href="/nastani" class="btn-primary">Што свири оваа недела</Link>
+                    <a href="#plocarnica" class="btn-primary"><Icon name="vinyl" class="size-5" /> Плочарница</a>
+                    <Link href="/nastani" class="btn-ghost">Што свири оваа недела</Link>
                     <Link href="/dj-skola" class="btn-ghost">DJ школа</Link>
                 </div>
             </div>
@@ -53,6 +64,37 @@
                     <img src="/images/interior.jpg" alt="Внатрешноста на 1212: шанк, ѕидови со плочи, DJ пулт и кожни фотелји" width="1086" height="1448" class="relative aspect-[4/5] w-full rounded-[1.75rem] border border-line object-cover object-[50%_45%]" />
                 </picture>
             </div>
+        </div>
+    </section>
+
+    <!-- Vinyl. Coffee. Clothes. Culture. -->
+    <section id="plocarnica" class="container-site scroll-mt-20 py-12">
+        <div class="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+            <div class="card group relative overflow-hidden p-8 sm:p-10 lg:row-span-3">
+                <Icon name="vinyl" spin mono class="pointer-events-none absolute -right-16 -bottom-20 size-80 text-smoke sm:size-96" />
+                <div class="relative">
+                    <Icon name="vinyl" spin class="size-20 text-cream" />
+                    <p class="eyebrow mt-6">Прво и најважно</p>
+                    <h2 class="mt-3 text-5xl font-bold sm:text-6xl">Vinyl</h2>
+                    <p class="mt-5 max-w-md text-muted sm:text-lg">
+                        1212 е бар за плочи. Сандаци со плочи за digging, станица за слушање пред купување, DJ пулт и сетови на винил секој ден.
+                    </p>
+                    <ul class="mt-6 flex flex-wrap gap-2 text-sm">
+                        {#each ['Плочи за купување', 'Станица за слушање', 'DJ сетови на винил', 'DJ школа'] as tag}
+                            <li class="rounded-full border border-line bg-ink/60 px-3.5 py-1.5 text-cream/90">{tag}</li>
+                        {/each}
+                    </ul>
+                </div>
+            </div>
+            {#each pillars as p}
+                <div class="card flex items-center gap-5 p-6">
+                    <Icon name={p.icon} class="size-14 shrink-0 text-cream" />
+                    <div>
+                        <h3 class="text-xl font-bold">{p.word}</h3>
+                        <p class="mt-1 text-sm text-muted">{p.text}</p>
+                    </div>
+                </div>
+            {/each}
         </div>
     </section>
 
@@ -109,11 +151,12 @@
     <!-- Offer -->
     <section class="container-site py-12">
         <p class="eyebrow">Што нудиме</p>
-        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Шест работи под еден покрив</h2>
-        <div class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Плочи, а околу нив сè друго</h2>
+        <div class="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {#each offer as item}
-                <div class="bg-coal p-6">
-                    <h3 class="text-base font-semibold text-glow">{item.title}</h3>
+                <div class="bg-coal p-6 {item.wide ? 'sm:col-span-2' : ''}">
+                    <Icon name={item.icon} class="{item.wide ? 'size-14' : 'size-11'} text-cream" />
+                    <h3 class="mt-4 {item.wide ? 'text-xl' : 'text-base'} font-semibold text-glow">{item.title}</h3>
                     <p class="mt-2 text-sm text-muted">{item.text}</p>
                 </div>
             {/each}
