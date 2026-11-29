@@ -21,7 +21,7 @@
     // The four words of the tagline, vinyl first and biggest.
     const pillars = [
         { icon: 'coffee', word: 'Coffee', text: 'Lavazza еспресо од пладне, со плоча во позадина.' },
-        { icon: 'clothes', word: 'Clothes', text: 'Kismet, URMA и TRZ Collective. Мерч со 12 на градите.' },
+        { icon: 'clothes', word: 'Clothes', text: 'Kismet мерч и локални брендови: URMA и TRZ Collective.' },
         { icon: 'culture', word: 'Culture', text: 'Наследството на клубот 1212: DJ школа, сетови и луѓе.' },
     ];
 
