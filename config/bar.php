@@ -8,6 +8,8 @@ return [
     'name' => '1212 Vinyl Bar',
     'tagline' => 'Vinyl. Coffee. Clothes. Culture.',
     'hours' => 'Секој ден · 12:00 – 20:00',
+    // Show only the "coming soon" page to visitors until opening.
+    'coming_soon' => (bool) env('BAR_COMING_SOON', true),
     'opening_date' => env('BAR_OPENING_DATE', '2027-02-15'),
     'address' => env('BAR_ADDRESS', 'Скопје'),
     'map_url' => env('BAR_MAP_URL'),
