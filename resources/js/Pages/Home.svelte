@@ -150,6 +150,19 @@
         </div>
     </section>
 
+    <!-- Tribute to the club whose name we carry -->
+    <section class="container-site py-12">
+        <div class="card relative overflow-hidden p-8 sm:p-12">
+            <div aria-hidden="true" class="absolute -right-16 -bottom-16 size-56 rounded-full border-[24px] border-smoke"></div>
+            <div class="relative max-w-2xl">
+                <p class="eyebrow">Клуб 1212</p>
+                <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Го носиме името со почит</h2>
+                <p class="mt-4 text-muted">Пред винил барот, тука беше Клуб 1212: ноќи до утрото, сетови што се памтат и луѓе што и денес се среќаваат. Клубот повеќе го нема, но името и спомените остануваат.</p>
+                <Link href="/klub-1212" class="btn-ghost mt-6">Приказната на клубот</Link>
+            </div>
+        </div>
+    </section>
+
     <!-- Visit -->
     <section id="poseti" class="container-site scroll-mt-20 py-12">
         <div class="grid gap-4 md:grid-cols-3">

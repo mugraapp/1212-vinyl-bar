@@ -9,6 +9,7 @@
     const nav = [
         { href: '/nastani', label: 'Настани' },
         { href: '/dj-skola', label: 'DJ школа' },
+        { href: '/klub-1212', label: 'Клуб 1212' },
         { href: '/#poseti', label: 'Посети нè' },
     ];
     const bar = $derived(page.props.bar);
@@ -72,7 +73,7 @@
             </div>
         </div>
         <div class="container-site flex justify-between border-t border-line/60 py-5 text-xs text-muted">
-            <span>© {new Date().getFullYear()} 1212 Vinyl Bar</span>
+            <span>© {new Date().getFullYear()} 1212 Vinyl Bar · <Link href="/klub-1212" class="hover:text-cream">Во чест на Клуб 1212</Link></span>
             <Link href="/admin" class="hover:text-cream">Админ</Link>
         </div>
     </footer>
