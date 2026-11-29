@@ -6,7 +6,7 @@
  */
 return [
     'name' => '1212 Vinyl Bar',
-    'tagline' => 'Coffee. Vinyl. Clothes. Culture.',
+    'tagline' => 'Vinyl. Coffee. Clothes. Culture.',
     'hours' => 'Секој ден · 12:00 – 20:00',
     'opening_date' => env('BAR_OPENING_DATE', '2027-02-15'),
     'address' => env('BAR_ADDRESS', 'Скопје'),
