@@ -1,6 +1,7 @@
 <script>
     import { useForm, Link, router } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd, fullDate } from '../../../lib/format.js';
 
     let { report, date, rates } = $props();
@@ -39,7 +40,7 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label class="label" for="date">Датум</label>
-                    <input id="date" type="date" class="field" bind:value={form.date} />
+                    <DatePicker id="date" bind:value={form.date} />
                     {#if form.date}<p class="mt-1 text-xs text-muted capitalize">{fullDate(form.date + 'T12:00:00')}</p>{/if}
                     {#if form.errors.date}<p class="error">{form.errors.date}</p>{/if}
                 </div>
@@ -82,7 +83,7 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label class="label" for="deposited_at">Кешот уплатен во банка на</label>
-                    <input id="deposited_at" type="date" class="field" bind:value={form.deposited_at} />
+                    <DatePicker id="deposited_at" clearable bind:value={form.deposited_at} />
                 </div>
                 <div>
                     <label class="label" for="notes">Белешка</label>

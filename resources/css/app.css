@@ -74,3 +74,47 @@
 @utility error {
         @apply mt-1 text-sm text-red-400;
     }
+
+/* Air Datepicker (admin date fields) in the bar's palette. Doubled class beats the library's own CSS regardless of load order. */
+.air-datepicker.air-datepicker {
+    --adp-font-family: inherit;
+    --adp-z-index: 1000;
+    --adp-width: 272px;
+    --adp-padding: 6px;
+    --adp-border-radius: 12px;
+    --adp-cell-border-radius: 8px;
+    --adp-background-color: var(--color-coal);
+    --adp-background-color-hover: var(--color-smoke);
+    --adp-background-color-active: var(--color-line);
+    --adp-color: var(--color-cream);
+    --adp-color-secondary: var(--color-muted);
+    --adp-accent-color: var(--color-amber);
+    --adp-color-current-date: var(--color-glow);
+    --adp-color-other-month: color-mix(in srgb, var(--color-muted) 40%, transparent);
+    --adp-color-other-month-hover: var(--color-muted);
+    --adp-color-disabled: color-mix(in srgb, var(--color-muted) 35%, transparent);
+    --adp-border-color: var(--color-line);
+    --adp-border-color-inner: var(--color-line);
+    --adp-border-color-inline: var(--color-line);
+    --adp-day-name-color: var(--color-amber);
+    --adp-day-name-color-hover: var(--color-glow);
+    --adp-cell-background-color-selected: var(--color-amber);
+    --adp-cell-background-color-selected-hover: var(--color-glow);
+    --adp-background-color-selected-other-month: var(--color-brick);
+    --adp-background-color-selected-other-month-focused: var(--color-brick);
+    --adp-btn-color: var(--color-amber);
+    --adp-btn-color-hover: var(--color-glow);
+    --adp-overlay-background-color: rgb(0 0 0 / 0.55);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+.air-datepicker.air-datepicker .air-datepicker-cell.-selected- {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+.air-datepicker.air-datepicker .air-datepicker--pointer::after {
+    background: var(--color-coal);
+    border-color: var(--color-line);
+}
+.air-datepicker-overlay {
+    --adp-overlay-background-color: rgb(0 0 0 / 0.55);
+}

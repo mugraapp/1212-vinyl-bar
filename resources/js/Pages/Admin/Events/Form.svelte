@@ -1,6 +1,7 @@
 <script>
     import { useForm, Link, router, page } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DateTimePicker from '../../../Components/DateTimePicker.svelte';
     import { toLocalInput } from '../../../lib/format.js';
 
     let { event, types, djs, date } = $props();
@@ -21,6 +22,16 @@
         is_published: event?.is_published ?? false,
         image: null,
         remove_image: false,
+    });
+
+    // Moving the start to another day takes a same-day end along with it.
+    let prevStartDay = form.starts_at.slice(0, 10);
+    $effect(() => {
+        const day = (form.starts_at || '').slice(0, 10);
+        if (day && prevStartDay && day !== prevStartDay && (form.ends_at || '').slice(0, 10) === prevStartDay) {
+            form.ends_at = day + form.ends_at.slice(10);
+        }
+        prevStartDay = day;
     });
 
     // Quick presets for the daily rhythm (12-15, 15-17, 17-20)
@@ -129,12 +140,12 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label class="label" for="starts_at">Почеток</label>
-                    <input id="starts_at" type="datetime-local" class="field" bind:value={form.starts_at} />
+                    <DateTimePicker id="starts_at" label="Почеток" defaultTime="17:00" bind:value={form.starts_at} />
                     {#if form.errors.starts_at}<p class="error">{form.errors.starts_at}</p>{/if}
                 </div>
                 <div>
                     <label class="label" for="ends_at">Крај <span class="text-muted/60">(по избор)</span></label>
-                    <input id="ends_at" type="datetime-local" class="field" bind:value={form.ends_at} />
+                    <DateTimePicker id="ends_at" label="Крај" defaultTime="20:00" clearable bind:value={form.ends_at} />
                     {#if form.errors.ends_at}<p class="error">{form.errors.ends_at}</p>{/if}
                 </div>
             </div>
