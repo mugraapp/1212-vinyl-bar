@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Notifications\PushNotification;
+use App\Support\Push;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -43,7 +45,13 @@ class SchoolController extends Controller
             'message' => 'порака',
         ]);
 
-        Enrollment::create($data);
+        $enrollment = Enrollment::create($data);
+        Push::team(new PushNotification(
+            'enrollment',
+            'Нова пријава за DJ школа',
+            "{$enrollment->name} · ".Course::find($enrollment->course_id)?->name.($enrollment->phone ? " · {$enrollment->phone}" : ''),
+            '/admin/enrollments',
+        ));
 
         return back()->with('success', 'Ви благодариме! Ќе ве контактираме наскоро.');
     }
