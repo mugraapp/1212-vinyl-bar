@@ -1,6 +1,7 @@
 <script>
     import { useForm, Link, router } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd } from '../../../lib/format.js';
     import { lineAmounts } from '../../../lib/invoice.js';
 
@@ -64,11 +65,11 @@
             </div>
             <div>
                 <label class="label" for="date">Датум</label>
-                <input id="date" type="date" class="field" bind:value={form.date} />
+                <DatePicker id="date" bind:value={form.date} />
             </div>
             <div>
                 <label class="label" for="due_date">Рок за плаќање</label>
-                <input id="due_date" type="date" class="field" bind:value={form.due_date} />
+                <DatePicker id="due_date" clearable bind:value={form.due_date} />
                 {#if form.errors.due_date}<p class="error">Рокот е пред датумот.</p>{/if}
             </div>
             <div class="md:col-span-4">
