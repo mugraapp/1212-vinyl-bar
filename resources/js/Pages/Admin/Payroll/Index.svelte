@@ -1,6 +1,7 @@
 <script>
     import { router, useForm } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd, dmy } from '../../../lib/format.js';
 
     let { month, prev, next, employees, selected, ledger, totalOwed, charges, payments, payTypes, today } = $props();
@@ -116,7 +117,7 @@
                         <optgroup label="Исплата">{#each Object.entries(payments) as [v, l]}<option value={v}>{l}</option>{/each}</optgroup>
                     </select>
                     <input type="number" step="0.01" min="0" inputmode="decimal" class="field" placeholder="Износ" bind:value={form.amount} aria-label="Износ" />
-                    <input type="date" class="field" bind:value={form.date} aria-label="Датум" />
+                    <DatePicker bind:value={form.date} aria-label="Датум" />
                     <input class="field sm:col-span-2" placeholder="Белешка (пр. плата за јануари)" bind:value={form.notes} aria-label="Белешка" />
                     <div class="flex gap-2">
                         <button type="submit" class="btn-primary flex-1" disabled={form.processing}>{editing ? 'Зачувај' : 'Запиши'}</button>

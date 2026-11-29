@@ -1,6 +1,7 @@
 <script>
     import { Link, router } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd, dmy } from '../../../lib/format.js';
 
     let { month, prev, next, today, days, rates, totals, openingDate } = $props();
@@ -62,7 +63,7 @@
     {#if selected.length}
         <div class="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber/40 bg-amber/10 px-4 py-2 text-sm">
             <span>Кеш за уплата: {mkd(selectedCash)} ({selected.length} дена)</span>
-            <input type="date" class="field w-auto! py-1.5!" bind:value={depositDate} aria-label="Датум на уплата" />
+            <div class="w-44"><DatePicker class="py-1.5!" bind:value={depositDate} aria-label="Датум на уплата" /></div>
             <button class="btn-primary py-1.5!" onclick={deposit}>Запиши уплата во банка</button>
             <button class="text-muted hover:text-cream" onclick={() => (selected = [])}>Откажи</button>
         </div>

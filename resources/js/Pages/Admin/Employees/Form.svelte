@@ -1,6 +1,7 @@
 <script>
     import { useForm, Link } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { staffDot } from '../../../lib/colors.js';
 
     let { employee, positions, payTypes, colors } = $props();
@@ -63,7 +64,7 @@
             </div>
             <div>
                 <label class="label" for="start_date">Почеток на работа</label>
-                <input id="start_date" type="date" class="field" bind:value={form.start_date} />
+                <DatePicker id="start_date" clearable bind:value={form.start_date} />
             </div>
             <div>
                 <p class="label">Боја во распоредот</p>

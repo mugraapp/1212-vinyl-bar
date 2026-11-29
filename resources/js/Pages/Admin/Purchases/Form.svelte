@@ -1,6 +1,7 @@
 <script>
     import { useForm, Link, router } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd } from '../../../lib/format.js';
 
     let { purchase, defaults, suppliers, paymentTypes, categories, paidOnTheSpot } = $props();
@@ -87,7 +88,7 @@
             <div class="grid gap-5 sm:grid-cols-3">
                 <div>
                     <label class="label" for="date">Датум</label>
-                    <input id="date" type="date" class="field" bind:value={form.date} />
+                    <DatePicker id="date" bind:value={form.date} />
                     {#if form.errors.date}<p class="error">{form.errors.date}</p>{/if}
                 </div>
                 <div>
@@ -125,7 +126,7 @@
                 <div class="grid gap-5 rounded-xl border border-line p-4 sm:grid-cols-2">
                     <div>
                         <label class="label" for="due_date">Рок на плаќање</label>
-                        <input id="due_date" type="date" class="field" bind:value={form.due_date} />
+                        <DatePicker id="due_date" clearable bind:value={form.due_date} />
                         {#if form.errors.due_date}<p class="error">Рокот е пред датумот.</p>{/if}
                     </div>
                     <div class="space-y-2">
@@ -133,7 +134,7 @@
                             <input type="checkbox" class="size-4 accent-amber" bind:checked={form.is_paid} />
                             <span>Платено</span>
                         </label>
-                        {#if form.is_paid}<input type="date" class="field" aria-label="Датум на плаќање" bind:value={form.paid_at} />{/if}
+                        {#if form.is_paid}<DatePicker aria-label="Датум на плаќање" bind:value={form.paid_at} />{/if}
                     </div>
                 </div>
             {:else}

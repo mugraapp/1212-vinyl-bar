@@ -1,6 +1,7 @@
 <script>
     import { Link, router, useForm } from '@inertiajs/svelte';
     import Admin from '../../../Layouts/Admin.svelte';
+    import DatePicker from '../../../Components/DatePicker.svelte';
     import { mkd, dmy } from '../../../lib/format.js';
     import { statusBadge } from '../../../lib/invoice.js';
 
@@ -97,7 +98,7 @@
                 <form onsubmit={addPayment} class="space-y-3 border-t border-line pt-4">
                     <p class="label">Нова уплата</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="date" class="field" bind:value={pay.date} aria-label="Датум" />
+                        <DatePicker bind:value={pay.date} aria-label="Датум" />
                         <select class="field" bind:value={pay.method} aria-label="Начин">{#each Object.entries(methods) as [v, l]}<option value={v}>{l}</option>{/each}</select>
                     </div>
                     <input type="number" step="0.01" min="0" class="field" bind:value={pay.amount} aria-label="Износ" placeholder="Износ" />
