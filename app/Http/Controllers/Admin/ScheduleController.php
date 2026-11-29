@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Event;
 use App\Models\Shift;
+use App\Notifications\PushNotification;
+use App\Support\Push;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,21 +51,31 @@ class ScheduleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Shift::create([...$this->validated($request), 'created_by' => $request->user()->id]);
+        $shift = Shift::create([...$this->validated($request), 'created_by' => $request->user()->id]);
+        $this->notify($shift->employee_id, 'Нова смена', $shift, $request);
 
         return back()->with('success', 'Смената е додадена.');
     }
 
     public function update(Request $request, Shift $shift): RedirectResponse
     {
+        $before = $shift->replicate();
         $shift->update($this->validated($request, $shift));
+
+        if ((int) $before->employee_id !== (int) $shift->employee_id) {
+            $this->notify($before->employee_id, 'Смената е откажана', $before, $request);
+            $this->notify($shift->employee_id, 'Нова смена', $shift, $request);
+        } elseif ($shift->wasChanged(['date', 'start', 'end', 'position'])) {
+            $this->notify($shift->employee_id, 'Променета смена', $shift, $request, 'беше '.$this->describe($before));
+        }
 
         return back()->with('success', 'Смената е ажурирана.');
     }
 
-    public function destroy(Shift $shift): RedirectResponse
+    public function destroy(Request $request, Shift $shift): RedirectResponse
     {
         $shift->delete();
+        $this->notify($shift->employee_id, 'Смената е откажана', $shift, $request);
 
         return back()->with('success', 'Смената е избришана.');
     }
@@ -77,15 +89,44 @@ class ScheduleController extends Controller
             ->get();
 
         $created = 0;
+        $perEmployee = [];
         foreach ($source as $shift) {
             $copy = Shift::firstOrCreate(
                 ['employee_id' => $shift->employee_id, 'date' => $shift->date->addWeek()->format('Y-m-d'), 'start' => $shift->start],
                 ['end' => $shift->end, 'position' => $shift->position, 'notes' => $shift->notes, 'created_by' => $request->user()->id],
             );
             $created += (int) $copy->wasRecentlyCreated;
+            if ($copy->wasRecentlyCreated) {
+                $perEmployee[$copy->employee_id] = ($perEmployee[$copy->employee_id] ?? 0) + 1;
+            }
+        }
+        foreach ($perEmployee as $employeeId => $count) {
+            Push::employee($employeeId, new PushNotification(
+                'shift_changed', 'Нов распоред', "Имаш {$count} смени во неделата од {$week->format('d.m.')}.", '/admin/my-shifts?week='.$week->format('Y-m-d'), 'shifts-week',
+            ), $request->user());
         }
 
         return back()->with('success', "Копирани {$created} смени од минатата недела.");
+    }
+
+    private function notify(int|string $employeeId, string $title, Shift $shift, Request $request, ?string $extra = null): void
+    {
+        Push::employee($employeeId, new PushNotification(
+            'shift_changed',
+            $title,
+            $this->describe($shift).($extra ? " ({$extra})" : ''),
+            '/admin/my-shifts?week='.$shift->date->format('Y-m-d'),
+            'shift-'.($shift->id ?? 'x'),
+        ), $request->user());
+    }
+
+    /** For example "пет 19.02 · 11:30–16:00". */
+    private function describe(Shift $shift): string
+    {
+        $days = [1 => 'пон', 'вто', 'сре', 'чет', 'пет', 'саб', 'нед'];
+        $date = CarbonImmutable::parse($shift->date);
+
+        return "{$days[$date->dayOfWeekIso]} {$date->format('d.m')} · {$shift->start}–{$shift->end}";
     }
 
     /**

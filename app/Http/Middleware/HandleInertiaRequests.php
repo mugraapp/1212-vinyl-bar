@@ -24,7 +24,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'bar' => Arr::except(config('bar'), ['company']),
             'auth' => [
-                'user' => $request->user()?->only('id', 'name', 'email'),
+                'user' => $request->user()?->only('id', 'name', 'email', 'role'),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

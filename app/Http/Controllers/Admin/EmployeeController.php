@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,24 +26,32 @@ class EmployeeController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Employees/Form', ['employee' => null, ...$this->options()]);
+        return Inertia::render('Admin/Employees/Form', ['employee' => null, 'login' => null, ...$this->options()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $login = $this->validatedLogin($request);
         $employee = Employee::create($this->validated($request));
+        $this->syncLogin($employee, $login);
 
         return redirect()->route('admin.employees.index')->with('success', "{$employee->name} е додаден.");
     }
 
     public function edit(Employee $employee): Response
     {
-        return Inertia::render('Admin/Employees/Form', ['employee' => $employee, ...$this->options()]);
+        return Inertia::render('Admin/Employees/Form', [
+            'employee' => $employee,
+            'login' => User::where('employee_id', $employee->id)->first(['id', 'email', 'role']),
+            ...$this->options(),
+        ]);
     }
 
     public function update(Request $request, Employee $employee): RedirectResponse
     {
+        $login = $this->validatedLogin($request, $employee);
         $employee->update($this->validated($request));
+        $this->syncLogin($employee, $login);
 
         return redirect()->route('admin.employees.index')->with('success', "{$employee->name} е ажуриран.");
     }
@@ -83,6 +92,70 @@ class EmployeeController extends Controller
             'daily_rate.required_if' => 'Внеси дневница.',
             'hourly_rate.required_if' => 'Внеси цена по час.',
         ]);
+    }
+
+    /**
+     * Login for the app: staff see only their own shifts. Only an admin can
+     * give someone the manager role. An empty e-mail removes the login.
+     *
+     * Returns null when the form did not send the login fields at all.
+     *
+     * @return array{email: ?string, password: ?string, role: string}|null
+     */
+    private function validatedLogin(Request $request, ?Employee $employee = null): ?array
+    {
+        if (! $request->exists('login_email')) {
+            return null;
+        }
+        $existing = $employee ? User::where('employee_id', $employee->id)->first() : null;
+        $roles = $request->user()->isAdmin() ? ['staff', 'manager'] : ['staff'];
+        if ($existing?->role === 'admin') {
+            $roles[] = 'admin';
+        }
+
+        $data = $request->validate([
+            'login_email' => ['nullable', 'email', 'max:190', Rule::unique('users', 'email')->ignore($existing?->id)],
+            'login_password' => ['nullable', Rule::requiredIf(fn () => $request->filled('login_email') && ! $existing), 'string', 'min:8', 'max:100'],
+            'login_role' => ['nullable', Rule::in($roles)],
+        ], [
+            'login_email.unique' => 'Оваа е-пошта веќе има најава.',
+            'login_password.required' => 'Внеси лозинка за најава.',
+            'login_password.min' => 'Лозинката треба да има најмалку 8 знаци.',
+        ]);
+
+        // A manager cannot change an admin's or another manager's login.
+        if ($existing && ! $request->user()->isAdmin() && $existing->role !== 'staff') {
+            abort(403);
+        }
+
+        return ['email' => $data['login_email'] ?? null, 'password' => $data['login_password'] ?? null, 'role' => $data['login_role'] ?? ($existing?->role ?? 'staff')];
+    }
+
+    /**
+     * @param  array{email: ?string, password: ?string, role: string}|null  $login
+     */
+    private function syncLogin(Employee $employee, ?array $login): void
+    {
+        if ($login === null) {
+            return;
+        }
+        $user = User::where('employee_id', $employee->id)->first();
+
+        if (! $login['email']) {
+            if ($user && $user->role !== 'admin') {
+                $user->delete();
+            }
+
+            return;
+        }
+
+        $user ??= new User(['employee_id' => $employee->id]);
+        $user->fill(['name' => $employee->name, 'email' => $login['email'], 'role' => $login['role']]);
+        if ($login['password']) {
+            $user->password = $login['password'];
+        }
+        $user->employee_id = $employee->id;
+        $user->save();
     }
 
     /**

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dj;
 use App\Models\Event;
+use App\Notifications\PushNotification;
+use App\Support\Push;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +40,7 @@ class EventController extends Controller
         $data = $this->validated($request);
         $event = Event::create($data['event']);
         $this->syncLineup($event, $data['lineup']);
+        $this->notifyTeam($event, 'Нов настан', $request);
 
         return $this->back($request)->with('success', "Настанот „{$event->title}“ е зачуван.");
     }
@@ -58,8 +61,18 @@ class EventController extends Controller
         $data = $this->validated($request, $event);
         $event->update($data['event']);
         $this->syncLineup($event, $data['lineup']);
+        // Only changes people need to know about, not every text edit.
+        if ($event->wasChanged(['title', 'starts_at', 'ends_at', 'is_published'])) {
+            $this->notifyTeam($event, 'Променет настан', $request);
+        }
 
         return $this->back($request)->with('success', "Настанот „{$event->title}“ е ажуриран.");
+    }
+
+    private function notifyTeam(Event $event, string $title, Request $request): void
+    {
+        $body = "{$event->title} · {$event->starts_at->format('d.m. H:i')}".($event->is_published ? '' : ' (нацрт)');
+        Push::team(new PushNotification('event', $title, $body, "/admin/events/{$event->id}/edit", "event-{$event->id}"), $request->user());
     }
 
     public function destroy(Event $event): RedirectResponse
