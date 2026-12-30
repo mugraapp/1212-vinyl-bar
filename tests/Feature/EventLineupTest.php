@@ -6,6 +6,8 @@ use App\Models\Dj;
 use App\Models\Event;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -117,6 +119,59 @@ class EventLineupTest extends TestCase
         $this->assertSame(0, Dj::count());
     }
 
+    public function test_dj_photos_can_be_added_and_removed(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+
+        $this->post('/admin/djs', ['name' => 'DJ Nova', 'new_photos' => [
+            UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg'),
+        ]])->assertRedirect('/admin/djs');
+        $dj = Dj::firstOrFail();
+        [$a, $b] = $dj->photos;
+        Storage::disk('public')->assertExists([$a, $b]);
+
+        // Saving other fields keeps the photos.
+        $this->put("/admin/djs/{$dj->id}", ['name' => 'DJ Nova', 'genres' => 'funk'])->assertRedirect('/admin/djs');
+        $this->assertSame([$a, $b], $dj->fresh()->photos);
+
+        $this->put("/admin/djs/{$dj->id}", ['name' => 'DJ Nova', 'remove_photos' => [$a], 'new_photos' => [UploadedFile::fake()->image('c.jpg')]]);
+        $photos = $dj->fresh()->photos;
+        $this->assertCount(2, $photos);
+        $this->assertSame($b, $photos[0]);
+        Storage::disk('public')->assertMissing($a);
+        Storage::disk('public')->assertExists($photos);
+
+        $this->get("/admin/djs/{$dj->id}/edit")->assertInertia(fn (Assert $page) => $page
+            ->has('dj.photo_items', 2)
+            ->where('dj.photo_items.0.url', Storage::disk('public')->url($b))
+        );
+
+        $this->delete("/admin/djs/{$dj->id}");
+        Storage::disk('public')->assertMissing($photos);
+    }
+
+    public function test_dj_photos_are_limited_in_number_size_and_type(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+        $dj = Dj::factory()->create(['photos' => ['djs/1.jpg', 'djs/2.jpg']]);
+        $url = "/admin/djs/{$dj->id}";
+
+        $this->put($url, ['name' => 'X', 'new_photos' => [UploadedFile::fake()->image('3.jpg'), UploadedFile::fake()->image('4.jpg')]])
+            ->assertSessionHasErrors('new_photos');
+        $this->put($url, ['name' => 'X', 'new_photos' => [UploadedFile::fake()->image('big.jpg')->size(501)]])
+            ->assertSessionHasErrors('new_photos.0');
+        $this->put($url, ['name' => 'X', 'new_photos' => [UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]])
+            ->assertSessionHasErrors('new_photos.0');
+
+        // A path that is not one of this DJ's photos is ignored.
+        Storage::disk('public')->put('events/poster.jpg', 'x');
+        $this->put($url, ['name' => 'X', 'remove_photos' => ['events/poster.jpg']])->assertRedirect('/admin/djs');
+        Storage::disk('public')->assertExists('events/poster.jpg');
+        $this->assertCount(2, $dj->fresh()->photos);
+    }
+
     public function test_public_page_shows_lineup_and_live_stream_without_private_fields(): void
     {
         $dj = Dj::factory()->create(['name' => 'DJ Kismet', 'phone' => '070 000 000']);
@@ -129,6 +184,7 @@ class EventLineupTest extends TestCase
             ->where('event.djs.0.name', 'DJ Kismet')
             ->where('event.djs.0.pivot.set_start', '17:00')
             ->missing('event.djs.0.phone')
+            ->missing('event.djs.0.photo_items')
             ->where('event.stream_url', 'https://instagram.com/1212vinyl/live')
         );
     }

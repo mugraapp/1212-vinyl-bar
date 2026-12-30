@@ -10,6 +10,7 @@ return [
     'in' => 'Избраното :attribute не е валидно.',
     'integer' => 'Полето :attribute мора да биде цел број.',
     'max' => [
+        'array' => 'Полето :attribute може да има најмногу :max ставки.',
         'file' => 'Полето :attribute може да има најмногу :max KB.',
         'numeric' => 'Полето :attribute може да биде најмногу :max.',
         'string' => 'Полето :attribute може да има најмногу :max знаци.',
@@ -31,6 +32,8 @@ return [
         'description' => 'опис',
         'video_url' => 'видео линк',
         'image' => 'слика',
+        'new_photos' => 'слики',
+        'new_photos.*' => 'слика',
         'name' => 'име',
         'format' => 'формат',
         'summary' => 'краток опис',

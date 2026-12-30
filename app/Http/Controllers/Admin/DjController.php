@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Dj;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,14 +19,14 @@ class DjController extends Controller
             ->orderByDesc('is_resident')
             ->orderBy('name')
             ->get()
-            ->each->makeVisible(['phone', 'notes', 'real_name']);
+            ->each->makeVisible(['phone', 'notes', 'real_name', 'photo_items']);
 
         return Inertia::render('Admin/Djs/Index', ['djs' => $djs]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Djs/Form', ['dj' => null]);
+        return Inertia::render('Admin/Djs/Form', ['dj' => null, ...$this->photoLimits()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -41,7 +43,7 @@ class DjController extends Controller
 
     public function edit(Dj $dj): Response
     {
-        return Inertia::render('Admin/Djs/Form', ['dj' => $dj->makeVisible(['phone', 'notes', 'real_name'])]);
+        return Inertia::render('Admin/Djs/Form', ['dj' => $dj->makeVisible(['phone', 'notes', 'real_name', 'photo_items']), ...$this->photoLimits()]);
     }
 
     public function update(Request $request, Dj $dj): RedirectResponse
@@ -53,6 +55,7 @@ class DjController extends Controller
 
     public function destroy(Dj $dj): RedirectResponse
     {
+        Storage::disk('public')->delete($dj->photos ?? []);
         $dj->delete();
 
         return redirect()->route('admin.djs.index')->with('success', 'DJ-от е избришан.');
@@ -63,7 +66,7 @@ class DjController extends Controller
      */
     private function validated(Request $request, ?Dj $dj = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:120', 'unique:djs,name'.($dj ? ','.$dj->id : '')],
             'real_name' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -72,6 +75,35 @@ class DjController extends Controller
             'genres' => ['nullable', 'string', 'max:255'],
             'is_resident' => ['boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'new_photos' => ['array', 'max:'.Dj::MAX_PHOTOS],
+            'new_photos.*' => ['image', 'max:'.Dj::MAX_PHOTO_KB],
+            'remove_photos' => ['array'],
+            'remove_photos.*' => ['string'],
         ]);
+        unset($data['new_photos'], $data['remove_photos']);
+
+        $current = $dj?->photos ?? [];
+        $removed = array_intersect($current, $request->input('remove_photos', []));
+        $kept = array_values(array_diff($current, $removed));
+        $uploads = $request->file('new_photos', []);
+
+        if (count($kept) + count($uploads) > Dj::MAX_PHOTOS) {
+            throw ValidationException::withMessages(['new_photos' => 'Најмногу '.Dj::MAX_PHOTOS.' слики по DJ.']);
+        }
+
+        if ($removed || $uploads) {
+            Storage::disk('public')->delete($removed);
+            $data['photos'] = [...$kept, ...array_map(fn ($file) => $file->store('djs', 'public'), $uploads)];
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array{maxPhotos: int, maxPhotoKb: int}
+     */
+    private function photoLimits(): array
+    {
+        return ['maxPhotos' => Dj::MAX_PHOTOS, 'maxPhotoKb' => Dj::MAX_PHOTO_KB];
     }
 }
