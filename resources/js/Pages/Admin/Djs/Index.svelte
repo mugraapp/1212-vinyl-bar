@@ -31,9 +31,14 @@
                 {#each djs as dj (dj.id)}
                     <tr>
                         <td class="px-4 py-3">
-                            <Link href={`/admin/djs/${dj.id}/edit`} class="font-medium hover:text-glow">{dj.name}</Link>
-                            {#if dj.is_resident}<span class="ml-2 rounded-full bg-amber/15 px-2 py-0.5 text-xs text-glow">резидент</span>{/if}
-                            {#if dj.real_name}<br /><span class="text-muted">{dj.real_name}</span>{/if}
+                            <div class="flex items-center gap-3">
+                                {#if dj.photo_items.length}<img src={dj.photo_items[0].url} alt="" class="size-10 shrink-0 rounded-full object-cover" />{/if}
+                                <div>
+                                    <Link href={`/admin/djs/${dj.id}/edit`} class="font-medium hover:text-glow">{dj.name}</Link>
+                                    {#if dj.is_resident}<span class="ml-2 rounded-full bg-amber/15 px-2 py-0.5 text-xs text-glow">резидент</span>{/if}
+                                    {#if dj.real_name}<br /><span class="text-muted">{dj.real_name}</span>{/if}
+                                </div>
+                            </div>
                         </td>
                         <td class="hidden px-4 py-3 text-muted sm:table-cell">{dj.genres ?? ''}</td>
                         <td class="hidden px-4 py-3 text-muted md:table-cell">
