@@ -7,7 +7,11 @@
     let { event, types, djs, date } = $props();
 
     const isEdit = !!event;
-    const fromCalendar = new URLSearchParams(page.url.split('?')[1] ?? '').get('from') === 'calendar';
+    const query = new URLSearchParams(page.url.split('?')[1] ?? '');
+    const fromCalendar = query.get('from') === 'calendar';
+    // DJs picked in the DJ list start in the line-up of a new event.
+    const pickedIds = (query.get('djs') ?? '').split(',').map(Number);
+    const startingDjs = event ? event.djs : djs.filter((d) => pickedIds.includes(d.id));
     const form = useForm({
         title: event?.title ?? '',
         type: event?.type ?? 'dj_set',
@@ -17,7 +21,7 @@
         description: event?.description ?? '',
         video_url: event?.video_url ?? '',
         stream_url: event?.stream_url ?? '',
-        lineup: (event?.djs ?? []).map((d) => ({ dj_id: d.id, set_start: d.pivot.set_start ?? '', set_end: d.pivot.set_end ?? '' })),
+        lineup: startingDjs.map((d) => ({ dj_id: d.id, set_start: d.pivot?.set_start ?? '', set_end: d.pivot?.set_end ?? '' })),
         return_to: fromCalendar ? 'calendar' : 'list',
         is_published: event?.is_published ?? false,
         image: null,

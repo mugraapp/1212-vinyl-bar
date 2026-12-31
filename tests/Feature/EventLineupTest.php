@@ -119,6 +119,22 @@ class EventLineupTest extends TestCase
         $this->assertSame(0, Dj::count());
     }
 
+    public function test_selected_djs_can_be_marked_as_residents_and_back(): void
+    {
+        $this->actingAs(User::factory()->create());
+        [$first, $second, $other] = Dj::factory()->count(3)->create();
+        $ids = [$first->id, $second->id];
+
+        $this->from('/admin/djs')->post('/admin/djs/residents', ['ids' => $ids, 'is_resident' => true])->assertRedirect('/admin/djs');
+        $this->assertEqualsCanonicalizing($ids, Dj::where('is_resident', true)->pluck('id')->all());
+        $this->assertFalse($other->fresh()->is_resident);
+
+        $this->post('/admin/djs/residents', ['ids' => [$first->id], 'is_resident' => false]);
+        $this->assertSame([$second->id], Dj::where('is_resident', true)->pluck('id')->all());
+
+        $this->post('/admin/djs/residents', ['ids' => [], 'is_resident' => true])->assertSessionHasErrors('ids');
+    }
+
     public function test_dj_photos_can_be_added_and_removed(): void
     {
         Storage::fake('public');
