@@ -32,6 +32,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('role:admin,manager')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('calendar', Admin\CalendarController::class)->name('calendar');
+        Route::post('djs/residents', [Admin\DjController::class, 'setResidents'])->name('djs.residents');
         Route::resource('djs', Admin\DjController::class)->except('show');
         Route::resource('events', Admin\EventController::class)->except('show');
         Route::post('purchases/mark-paid', [Admin\PurchaseController::class, 'markPaid'])->name('purchases.markPaid');

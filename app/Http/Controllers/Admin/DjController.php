@@ -61,6 +61,19 @@ class DjController extends Controller
         return redirect()->route('admin.djs.index')->with('success', 'DJ-от е избришан.');
     }
 
+    public function setResidents(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'max:1000'],
+            'ids.*' => ['integer'],
+            'is_resident' => ['required', 'boolean'],
+        ]);
+
+        $count = Dj::whereIn('id', $data['ids'])->update(['is_resident' => $data['is_resident']]);
+
+        return back()->with('success', $data['is_resident'] ? "Означени како резиденти: {$count}." : "Тргнати од резиденти: {$count}.");
+    }
+
     /**
      * @return array<string, mixed>
      */
